@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>数智湘勤 · 专属预览</title>
+  <style>
+    body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f7fc;color:#233c5a;font:16px/1.6 system-ui,sans-serif}
+    main{margin:24px}h1{font-size:24px}p{color:#53657a}a{color:#2656bb}
+  </style>
+</head>
+<body>
+  <main><h1>数智湘勤</h1><p role="status">正在打开专属预览…</p><a href="../" hidden>打开公开演示</a></main>
+  <script>
+    (async () => {
+      const entry = new URL('./', location.href);
+      const next = new URLSearchParams(location.search).get('next');
+      const token = location.hash.slice(1);
+      history.replaceState(null, '', location.pathname + location.search);
+      const status = document.querySelector('[role=status]');
+      try {
+        if (!navigator.serviceWorker || !crypto.subtle) throw Error('请使用支持安全连接的现代浏览器打开预览。');
+        await navigator.serviceWorker.register('./worker.js', {scope:'./', updateViaCache:'none'});
+        const {active} = await navigator.serviceWorker.ready;
+        let key;
+        if (token) {
+          if (!/^[\w-]{43}$/.test(token)) throw Error('请通过完整的专属预览链接访问。');
+          const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('asset:' + token));
+          key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        }
+        const result = await new Promise(resolve => {
+          const channel = new MessageChannel();
+          channel.port1.onmessage = event => { channel.port1.close(); resolve(event.data); };
+          active.postMessage({type:'open-preview', key}, [channel.port2]);
+        });
+        if (!result.ok) throw Error(result.message);
+        const target = new URL(next || '页面/login.html', entry);
+        location.replace(target.href.startsWith(entry.href) && target.href !== entry.href ? target : new URL('页面/login.html', entry));
+      } catch (error) {
+        status.textContent = error.message || '请刷新页面重试。';
+        document.querySelector('main a').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

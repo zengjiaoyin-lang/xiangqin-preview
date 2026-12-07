@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>数智湘勤</title></head>
+<body><main><p>页面未找到。<a href="./">返回预览</a></p></main>
+<script>
+  const marker = '/preview/';
+  const index = location.pathname.indexOf(marker);
+  if (index >= 0) {
+    const end = index + marker.length;
+    const entry = new URL(location.pathname.slice(0, end), location.origin);
+    entry.searchParams.set('next', location.pathname.slice(end) + location.search);
+    entry.hash = location.hash;
+    location.replace(entry);
+  }
+</script></body></html>
