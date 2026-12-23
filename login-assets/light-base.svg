@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 1142815246">
+<circle id="Ellipse 982" opacity="0.2" cx="17" cy="17" r="17" fill="url(#paint0_linear_0_202)"/>
+<g id="Sun-Brightness">
+<path id="Vector" d="M11.5 12L10.136 10.636M22.8639 23.3639L21.5 22M16.5 24L16.5 26M16.5 8L16.5 10M23.5 17L25.5 17M7.5 17H9.5M22.8639 10.636L21.5 12M11.5 22L10.136 23.3639M20.5 17C20.5 19.2091 18.7091 21 16.5 21C14.2909 21 12.5 19.2091 12.5 17C12.5 14.7908 14.2909 13 16.5 13C18.7091 13 20.5 14.7908 20.5 17Z" stroke-width="1.55228" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint1_linear_0_202)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_202" x1="-6.333e-08" y1="17" x2="34" y2="17" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00408C"/>
+<stop offset="1" stop-color="#0067E1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_202" x1="7.5" y1="17" x2="25.5" y2="17" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00408C"/>
+<stop offset="1" stop-color="#0067E1"/>
+</linearGradient>
+</defs>
+</svg>
