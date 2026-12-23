@@ -1,0 +1,62 @@
+/* Both themes use the same reversible transition. Keep the hit area still.
+   The label moves by half the arrow slot, centering the complete lockup. */
+#submit {
+  --reveal: 0;
+  transition: background-color 300ms ease-out, transform 160ms ease-out;
+}
+.xq-submit-copy {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(calc(-.5 * var(--arrow-space) * var(--reveal)));
+  transition: transform 300ms ease-out;
+}
+.arrow-clip {
+  position: absolute;
+  inset-block: 0;
+  left: 100%;
+  width: var(--arrow-space);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.arrow-clip > * {
+  flex: none;
+  opacity: var(--reveal);
+  transform: translateX(calc((var(--reveal) - 1) * var(--arrow-space)));
+  transition: transform 300ms ease-out, opacity 300ms ease-out;
+}
+#submit:enabled:is(:focus-visible, :active) { --reveal: 1 }
+@media (hover: hover) and (pointer: fine) {
+  #submit:enabled:hover { --reveal: 1 }
+}
+#submit:enabled:active { transform: scale(.992) }
+
+#login-screen .input-shell { transition: border-color 230ms ease-out, box-shadow 230ms ease-out }
+#login-screen .input-icon { transition: transform 230ms ease-out }
+#login-screen .input-shell:focus-within .input-icon { transform: scale(1.055) }
+#login-screen .eye :is(img, svg) { transition: opacity 180ms ease-out, scale 210ms ease-out }
+#login-screen .xq-login-mode, #login-screen .refresh, #login-screen .eye {
+  transition: box-shadow 220ms ease-out, color 220ms ease-out, transform 180ms ease-out;
+}
+#login-screen :is(.xq-login-mode, .refresh, .eye):active { transform: scale(.96) }
+#login-screen .feedback:not(:empty) { animation: login-feedback 200ms ease-out }
+@keyframes login-feedback {
+  from { opacity: 0; transform: translateY(-3px) }
+}
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #login-screen *, #login-screen *::before, #login-screen *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  #login-screen :is(button:active, .input-icon, .mode-pair img) { transform: none !important }
+  #login-screen #submit { --reveal: 1 }
+}

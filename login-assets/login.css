@@ -18,6 +18,8 @@
 
 /* 11903:21620 */
 .poster {
+  --photo-x: 50%;
+  --photo-y: 50%;
   container-type: inline-size;
   position: relative;
   isolation: isolate;
@@ -31,7 +33,52 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 50%;
+  object-position: var(--photo-x) var(--photo-y);
+}
+/* Match object-fit: cover and the image's crop at every breakpoint. */
+.island-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+  mix-blend-mode: screen;
+}
+.island-light svg {
+  position: absolute;
+  width: max(100cqw, 100cqh * 1366 / 1151);
+  height: auto;
+  left: var(--photo-x);
+  top: var(--photo-y);
+  transform: translate(calc(-1 * var(--photo-x)), calc(-1 * var(--photo-y)));
+}
+.inner-lap { --lap: 11s; --phase: -9s; opacity: .82 }
+.outer-lap { --lap: 17s; --phase: -4s; opacity: .61 }
+.light-streak {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  animation: island-trace var(--lap) linear var(--phase) infinite;
+}
+/* The four dashes share one tip on a path normalized to 1000 units. */
+.light-streak .glow { stroke-dasharray: 0 904 96 0; stroke: #91eaff; stroke-width: 12; opacity: .08 }
+.light-streak .tail { stroke-dasharray: 0 847 153 0; stroke-width: 1.4; opacity: .25 }
+.light-streak .core { stroke-dasharray: 0 912 88 0; stroke-width: 2; opacity: .56 }
+.light-streak .tip { stroke-dasharray: 0 972 28 0; stroke-width: 2.6 }
+.light-head {
+  offset-rotate: auto;
+  animation: island-glint var(--lap) linear var(--phase) infinite;
+}
+.rim-reflections { animation: island-pulse 5.4s ease-in-out infinite alternate }
+.shore-lights { animation: island-pulse 3.1s ease-in-out -1.6s infinite alternate }
+.shore-lights.bridge { animation-duration: 4.3s; animation-delay: -6s }
+@keyframes island-trace { from { stroke-dashoffset: 0 } to { stroke-dashoffset: -1000 } }
+@keyframes island-glint { from { offset-distance: 0% } to { offset-distance: 100% } }
+@keyframes island-pulse { from { opacity: .13 } to { opacity: .55 } }
+@supports not (offset-path: url(#island-rim)) {
+  .light-head { display: none }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .island-light { display: none }
 }
 .poster-heading, .services {
   --p: .078125cqw;
@@ -204,8 +251,8 @@
   min-width: 0;
   cursor: text;
 }
-.form-fields:not(:focus-within) > .input-shell:first-child,
-.input-shell:focus-within { box-shadow: inset 0 0 0 1.5px #3878ec }
+.form-fields:not(:focus-within) > .input-shell:first-child { box-shadow: inset 0 0 0 1.5px #3878ec }
+.input-shell:focus-within { box-shadow: inset 0 0 0 1.5px #3878ec, 0 0 0 3px #3878ec1a }
 #login .input-shell.invalid { box-shadow: inset 0 0 0 1.5px #c23f40 }
 .input-icon { flex: none; width: calc(24.68571 * var(--u)); position: relative; top: calc(.129 * var(--u)) }
 .input-shell input {
@@ -236,7 +283,7 @@
   border-radius: inherit;
 }
 .eye img, .eye svg { grid-area: 1 / 1; width: calc(23.04 * var(--u)); transform: translateY(calc(1.424 * var(--u))) }
-.eye[aria-pressed=false] svg, .eye[aria-pressed=true] img { visibility: hidden }
+.eye[aria-pressed=false] svg, .eye[aria-pressed=true] img { opacity: 0; scale: .85 }
 .code-row { display: grid; grid-template-columns: 50% 27.619048% 1fr; gap: calc(12.34286 * var(--u)); align-items: center }
 .captcha {
   display: grid;
@@ -253,7 +300,19 @@
   font: 500 var(--field-font)/1.39 "PingFang SC", "Helvetica Neue", Arial, sans-serif;
 }
 .refresh { position: relative; left: calc(-.8 * var(--u)); color: #0877bf; white-space: nowrap; height: 100%; font-size: var(--field-font); line-height: 1.4 }
-.refresh:hover { text-decoration: underline }
+.refresh::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + .76em);
+  left: 50%;
+  width: 3em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform: translateX(-50%) scaleX(.25);
+  transition: opacity 220ms ease-out, transform 260ms ease-out;
+}
+.refresh:focus-visible::after { opacity: .75; transform: translateX(-50%) scaleX(1) }
 .feedback {
   font-size: max(12px, calc(15 * var(--u)));
   line-height: 1.4;
@@ -263,6 +322,7 @@
   color: #a72935;
 }
 #login-screen .submit {
+  --arrow-space: calc(35.22857 * var(--u));
   width: 100%;
   display: grid;
   place-items: center;
@@ -272,17 +332,33 @@
   color: white;
 }
 .xq-submit-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(8.22857 * var(--u));
   font-size: max(16px, calc(22.85714 * var(--u)));
   font-weight: 700;
   line-height: 1.44;
 }
 #submit-label { min-width: calc(92 * var(--u)); text-align: left }
 .submit-arrow { width: calc(27 * var(--u)); font: 500 calc(28 * var(--u))/1 Inter, sans-serif }
-.submit:active { transform: translateY(1px) }
 .submit:disabled { cursor: wait }
+@media (hover: hover) and (pointer: fine) {
+  .input-shell:hover:not(:focus-within) { box-shadow: inset 0 0 0 1px #729feb, 0 2px 8px #3878ec0d }
+  .form-fields:not(:focus-within) > .input-shell:first-child:hover { box-shadow: inset 0 0 0 1.5px #3878ec, 0 0 0 2px #3878ec10 }
+  .eye:hover::before { opacity: 1 }
+  .refresh:hover::after { opacity: .75; transform: translateX(-50%) scaleX(1) }
+  .xq-login-mode:hover { box-shadow: 0 0 0 3px #3878ec20 }
+  .xq-login-mode:hover .mode-pair img:last-child { transform: rotate(-16deg) }
+}
+.eye::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  background: #3878ec10;
+  transition: opacity 200ms ease-out;
+}
+.eye:focus-visible::before { opacity: 1 }
+.mode-pair img:last-child { transition: transform 300ms ease-out }
 .access footer {
   grid-row: 8;
   position: relative;
@@ -297,13 +373,13 @@
 }
 
 @media (min-width: 600px) and (max-aspect-ratio: 3/2) {
-  .landscape { object-position: 78% 50% }
+  .poster { --photo-x: 78% }
 }
 @media (max-width: 599px), (max-width: 1199px) and (orientation: portrait) {
   #login-screen { grid-template-columns: 100%; grid-template-rows: auto 1fr }
   .poster { height: clamp(190px, min(71vw, 32svh), 355px) }
   .poster-heading { top: 9% }
-  .landscape { object-position: 50% 64% }
+  .poster { --photo-x: 50%; --photo-y: 64% }
   .services { top: 29%; font-size: max(10px, calc(27.355 * var(--p))) }
   .services img { width: max(20px, calc(58.5781 * var(--p))) }
   .services li { width: max(40px, calc(110 * var(--p))) }
@@ -329,7 +405,7 @@
   .access, .xq-login-mode { --u: clamp(.71px, .08svh, 1px) }
   .poster-heading { top: 7% }
   .services { top: 28% }
-  .landscape { object-position: 50% 46% }
+  .poster { --photo-y: 46% }
 }
 @media (min-width: 600px) and (max-height: 645px) and (orientation: landscape) {
   #login-screen { grid-template-columns: 1fr clamp(300px, 46vw, 432px) }
@@ -339,7 +415,7 @@
   .subtitle { width: calc(290 * var(--u)) }
   .xq-login-mode { top: 16px; right: 5% }
   .code-row { grid-template-columns: minmax(0, 1fr) 27.619048% 44px }
-  .landscape { object-position: 78% 52% }
+  .poster { --photo-x: 78%; --photo-y: 52% }
   .access footer { width: 96%; text-align: center; font-size: min(2.95cqw, 12px) }
 }
 @media (max-width: 480px) {
@@ -365,7 +441,7 @@
 @media (max-width: 480px) and (max-height: 780px) {
   .poster { height: clamp(44vw, calc(100svh - 510px), 60vw) }
   .poster-heading { top: 6% }
-  .landscape { object-position: 50% 44% }
+  .poster { --photo-y: 44% }
   .product h1 { font-size: calc(62 * var(--u)) }
   .subtitle { width: calc(248 * var(--u)) }
   .access { grid-template-rows: minmax(32px, 34fr) auto minmax(10px, 14fr) auto minmax(10px, 14fr) auto minmax(16px, 17fr) auto minmax(10px, 10fr) }

@@ -1066,30 +1066,12 @@ input:-webkit-autofill { -webkit-text-fill-color:#fff; box-shadow:0 0 0 100px #6
 .feedback { position:absolute; top:calc(427 * var(--u)); left:calc(50 * var(--u)); right:calc(50 * var(--u)); margin:0; font-size:calc(16 * var(--u)); line-height:1.5; color:#ffe1d9 }
 .submit { height:calc(62 * var(--u)); padding:0; display:flex; align-items:center; justify-content:center; gap:calc(8 * var(--u)); border-radius:100px; color:white; font-size:calc(21 * var(--u)); font-weight:900 }
 #submit { position:absolute; top:calc(463 * var(--u)); left:calc(50 * var(--u)); right:calc(50 * var(--u)) }
-#submit {
-  --label-shift:0px;--arrow-opacity:0;--arrow-shift:-.85em;
-  overflow:hidden; transition:background-color 300ms ease-out,transform 160ms ease-out;
-}
-.xq-submit-copy {position:relative;display:inline-flex;align-items:center;pointer-events:none}
-.xq-submit-arrow {
-  position:absolute;left:100%;top:50%;width:1em;height:1em;opacity:var(--arrow-opacity);
-  transform:translate(var(--arrow-shift),-50%);transition:transform 320ms cubic-bezier(.22,.68,.24,1),opacity 260ms ease-out;
-}
-#submit-label {
-  display:block; text-align:center; pointer-events:none;
-  transform:translateX(var(--label-shift)); transition:transform 300ms ease-out;
-}
-#submit:is(:focus-visible,:active):enabled {
-  --label-shift:-.65em;--arrow-opacity:1;--arrow-shift:-.25em;
-  background-color:rgba(185,220,255,.18);
-}
-#submit:active:enabled { transform:scale(.992) }
+#submit { --arrow-space:1.3em }
+.xq-submit-arrow { width:1em; height:1em }
+#submit:is(:focus-visible,:active):enabled { background-color:rgba(185,220,255,.18) }
 #submit:disabled { cursor:wait }
 @media (hover:hover) and (pointer:fine) {
-  #submit:hover:enabled {
-    --label-shift:-.65em;--arrow-opacity:1;--arrow-shift:-.25em;
-    background-color:rgba(185,220,255,.18);
-  }
+  #submit:hover:enabled { background-color:rgba(185,220,255,.18) }
   .input-shell:hover:not(:focus-within) { background-color:rgba(190,221,255,.14) }
   .eye:hover::before { opacity:1 }
   :is(.refresh,.demo):hover { color:#c5ecff }
@@ -1352,6 +1334,7 @@ body>.xq-login-theme {position:absolute;top:calc(50% - 493 * var(--u));right:cal
 }
 </style>
 <link rel="stylesheet" id="xq-day-layout" href="login-assets/login.css">
+<link rel="stylesheet" href="login-assets/motion.css">
 <script>
 (() => {
   // Use the brand-blue frame on the first visit, even on a dark desktop.
@@ -1373,8 +1356,16 @@ body>.xq-login-theme {position:absolute;top:calc(50% - 493 * var(--u));right:cal
   document.addEventListener('DOMContentLoaded', () => {
     paint(root.dataset.loginMode);
     document.getElementById('login-appearance').addEventListener('click', () => {
-      paint(root.dataset.loginMode === 'day' ? 'night' : 'day');
-      try { localStorage.setItem(key, root.dataset.loginMode); } catch {}
+      const next = root.dataset.loginMode === 'day' ? 'night' : 'day';
+      const change = () => {
+        paint(next);
+        try { localStorage.setItem(key, next); } catch {}
+      };
+      if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.startViewTransition(change);
+      } else {
+        change();
+      }
     });
   });
   window.addEventListener('storage', event => {
@@ -1419,6 +1410,80 @@ body>.xq-login-theme {position:absolute;top:calc(50% - 493 * var(--u));right:cal
 </filter><g id="light-fan"><image x="-35" y="34" width="369" height="108" href="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM2OSIgaGVpZ2h0PSIxMDgiIHZpZXdCb3g9IjAgMCAzNjkgMTA4IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBpZD0iVmVjdG9yIDMxNTQiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfMF85NikiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpvdmVybGF5Ij4KPHBhdGggZD0iTTE3OS4wNTggMTA0TDQgNEgzNjVMMTc5LjA1OCAxMDRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMF85NikiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9mXzBfOTYiIHg9IjAiIHk9IjAiIHdpZHRoPSIzNjkiIGhlaWdodD0iMTA4IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjIiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8wXzk2Ii8+CjwvZmlsdGVyPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF85NiIgeDE9IjE4NC41IiB5MT0iNCIgeDI9IjE4NC41IiB5Mj0iMTA0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM5QUMwRkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4NUZGRkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" style="mix-blend-mode:overlay"/><image x="-35" y="73" width="369" height="69" href="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM2OSIgaGVpZ2h0PSI2OSIgdmlld0JveD0iMCAwIDM2OSA2OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IlZlY3RvciAzMTU2IiBmaWx0ZXI9InVybCgjZmlsdGVyMF9mXzBfOTUpIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6bHVtaW5vc2l0eSI+CjxwYXRoIGQ9Ik0xNzkuMDU4IDY1TDQgNEgzNjVMMTc5LjA1OCA2NVoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzk1KSIvPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMF85NSIgeD0iMCIgeT0iMCIgd2lkdGg9IjM2OSIgaGVpZ2h0PSI2OSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIyIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMF85NSIvPgo8L2ZpbHRlcj4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfOTUiIHgxPSIxODQuNSIgeTE9IjQiIHgyPSIxODQuNSIgeTI9IjY1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM5QUMwRkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4NUZGRkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" style="mix-blend-mode:luminosity"/><image x="1" y="34" width="287" height="103" href="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4NyIgaGVpZ2h0PSIxMDMiIHZpZXdCb3g9IjAgMCAyODcgMTAzIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBpZD0iVmVjdG9yIDMxNTUiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfMF84MykiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpwbHVzLWxpZ2h0ZXIiPgo8cGF0aCBkPSJNMTQ0LjEgOTlMNCA0SDI4M0wxNDQuMSA5OVoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzgzKSIvPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMF84MyIgeD0iMCIgeT0iMCIgd2lkdGg9IjI4NyIgaGVpZ2h0PSIxMDMiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0ic2hhcGUiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMiIgcmVzdWx0PSJlZmZlY3QxX2ZvcmVncm91bmRCbHVyXzBfODMiLz4KPC9maWx0ZXI+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzgzIiB4MT0iMTQ5LjU5MiIgeTE9IjQiIHgyPSIxNDkuNTkyIiB5Mj0iOTkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzlBQzBGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzREREFGRSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=" style="mix-blend-mode:plus-lighter"/></g></defs><g transform="scale(.5333333333)"><use href="#light-fan" x="429" y="738" class="icon-glow" data-light="checklist" style="--peak:0.30;--phase:0.00s"/><use href="#light-fan" x="892" y="639" class="icon-glow" data-light="security" style="--peak:0.20;--phase:-0.59s"/><use href="#light-fan" x="979" y="429" class="icon-glow" data-light="calendar" style="--peak:0.20;--phase:-1.18s"/><use href="#light-fan" x="910" y="231" class="icon-glow" data-light="notifications" style="--peak:0.10;--phase:-1.77s"/><use href="#light-fan" x="667" y="150" class="icon-glow" data-light="document" style="--peak:0.20;--phase:-2.36s"/><use href="#light-fan" x="135" y="170" class="icon-glow" data-light="team" style="--peak:0.20;--phase:-2.95s"/><use href="#light-fan" x="21" y="357" class="icon-glow" data-light="approval" style="--peak:0.10;--phase:-3.54s"/><use href="#light-fan" x="68" y="593" class="icon-glow" data-light="settings" style="--peak:0.10;--phase:-4.13s"/></g></svg></div>
   <div class="poster xq-login-day">
     <img class="landscape" src="login-assets/changsha.png" width="1366" height="1151" alt="" fetchpriority="high">
+    <div class="island-light" aria-hidden="true">
+      <svg viewBox="0 0 1366 1151" focusable="false">
+        <defs>
+          <!-- Follow the two foreshortened rims in the original photograph. -->
+          <path id="island-rim" pathLength="1000" d="M435 790
+            C435 736 491 674 558 634 C648 570 768 531 883 531
+            C962 531 1064 582 1120 618 C1180 657 1225 710 1225 758
+            C1225 811 1170 860 1080 893
+            C1002 921 904 931 807 931 C703 931 619 922 555 899
+            C477 872 435 835 435 790Z"/>
+          <path id="island-halo" pathLength="1000" d="M310 849
+            C310 772 395 671 520 610 C656 534 827 480 960 480
+            C1219 480 1428 584 1428 730 C1428 915 1193 1066 948 1080
+            C634 1099 310 1011 310 849Z"/>
+          <radialGradient id="island-flare">
+            <stop stop-color="#fff"/>
+            <stop offset=".18" stop-color="#edffff" stop-opacity=".85"/>
+            <stop offset=".48" stop-color="#9aeaff" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#79ceff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="island-gold">
+            <stop stop-color="#fff8cf"/>
+            <stop offset=".28" stop-color="#ffce78" stop-opacity=".66"/>
+            <stop offset="1" stop-color="#ff923d" stop-opacity="0"/>
+          </radialGradient>
+          <g id="island-spark" fill="url(#island-flare)">
+            <ellipse rx="82" ry="22" opacity=".84"/>
+            <ellipse rx="50" ry="4"/>
+            <circle r="22"/>
+            <ellipse rx="17" ry="2"/>
+          </g>
+        </defs>
+        <g class="light-lap inner-lap">
+          <g class="light-streak">
+            <use href="#island-rim" class="glow"/>
+            <use href="#island-rim" class="tail"/>
+            <use href="#island-rim" class="core"/>
+            <use href="#island-rim" class="tip"/>
+          </g>
+          <g class="light-head" style="offset-path:url(#island-rim)"><use href="#island-spark"/></g>
+        </g>
+        <g class="light-lap outer-lap">
+          <g class="light-streak">
+            <use href="#island-halo" class="glow"/>
+            <use href="#island-halo" class="tail"/>
+            <use href="#island-halo" class="core"/>
+            <use href="#island-halo" class="tip"/>
+          </g>
+          <g class="light-head" style="offset-path:url(#island-halo)"><use href="#island-spark"/></g>
+        </g>
+        <g class="rim-reflections" fill="url(#island-flare)">
+          <ellipse cx="711" cy="950" rx="84" ry="18"/>
+          <ellipse cx="981" cy="946" rx="67" ry="21"/>
+          <ellipse cx="557" cy="621" rx="52" ry="34"/>
+        </g>
+        <g fill="url(#island-gold)">
+          <g class="shore-lights">
+            <circle cx="507" cy="824" r="12"/>
+            <circle cx="672" cy="824" r="15"/>
+            <circle cx="849" cy="826" r="12"/>
+            <ellipse cx="670" cy="867" rx="13" ry="34"/>
+            <ellipse cx="849" cy="867" rx="12" ry="35"/>
+          </g>
+          <g class="shore-lights bridge">
+            <circle cx="584" cy="824" r="13"/>
+            <circle cx="773" cy="824" r="11"/>
+            <circle cx="980" cy="797" r="12"/>
+            <circle cx="1054" cy="788" r="13"/>
+            <ellipse cx="978" cy="856" rx="10" ry="23"/>
+            <ellipse cx="1078" cy="852" rx="11" ry="21"/>
+          </g>
+        </g>
+      </svg>
+    </div>
     <div class="poster-heading">
       <div class="company-sign">
         <img class="company-mark" src="login-assets/logo.svg" alt="">
@@ -1493,8 +1558,10 @@ body>.xq-login-theme {position:absolute;top:calc(50% - 493 * var(--u));right:cal
             <button class="submit" id="submit" type="submit">
               <span class="xq-submit-copy">
                 <span id="submit-label">立即登录</span>
-                <span class="xq-login-day submit-arrow" aria-hidden="true">→</span>
-                <svg class="xq-submit-arrow xq-login-night" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+                <span class="arrow-clip" aria-hidden="true">
+                  <span class="xq-login-day submit-arrow">→</span>
+                  <svg class="xq-submit-arrow xq-login-night" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+                </span>
               </span>
             </button>
             <div class="demo-row xq-login-night"><span>演示登录</span><i aria-hidden="true"></i><button type="button" id="fill" class="demo" title="填入演示账号">使用体验账号</button></div>
@@ -1580,8 +1647,12 @@ function newChallenge(initial = false) {
   const previous = challenge;
   if (initial) challenge = 'eGhT';
   else do { challenge = randomText(4); } while (previous === challenge);
-  const digits = byId('digits').children;
-  for (let i = 0; i < digits.length; i++) digits[i].textContent = challenge[i];
+  const digits = byId('digits');
+  for (let i = 0; i < digits.children.length; i++) digits.children[i].textContent = challenge[i];
+  if (!initial && digits.animate && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    digits.animate([{opacity: .25, transform: 'translateY(3px)'}, {opacity: 1, transform: 'none'}],
+      {duration: 210, easing: 'ease-out'});
+  }
   byId('captcha').setAttribute('aria-label','图形验证码：'+[...challenge].join(' '));
   code.value = '';
 }
@@ -1591,6 +1662,9 @@ function mask(show) {
 
 }
 byId('eye').addEventListener('click',()=>mask(password.type==='password'));
+password.closest('.input-shell').addEventListener('click',event=>{
+  if (!event.target.closest('button, input')) password.focus();
+});
 byId('refresh').addEventListener('click',()=>{clearErrors();newChallenge();code.focus();});
 byId('fill').addEventListener('click',()=>{
   clearErrors();account.value=demoName;mask(false);
